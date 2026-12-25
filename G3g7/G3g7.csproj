@@ -4,10 +4,6 @@
       <NoDefaultLaunchSettingsFile>false</NoDefaultLaunchSettingsFile>
       <StaticWebAssetProjectMode>Default</StaticWebAssetProjectMode>
 
-      <!-- Современные оптимизации WASM -->
-      <WasmFingerprintAssets>true</WasmFingerprintAssets>
-      <WasmEnableWebcil>true</WasmEnableWebcil>
-
       <!--Включить PWA в Blazor WebAssembly-->
       <ServiceWorkerAssetsManifest>service-worker-assets.js</ServiceWorkerAssetsManifest>
   </PropertyGroup>
