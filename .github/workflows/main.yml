@@ -1,37 +1,63 @@
 name: Deploy to GitHub Pages
 
-# Run workflow on every push to the master branch
 on:
   push:
     branches: [ master ]
+  workflow_dispatch:
+
+# Права, необходимые для современного деплоя через GitHub Pages API
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Предотвращает наложение параллельных деплоев
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
 
 jobs:
-  deploy-to-github-pages:
-    # use ubuntu-latest image to run steps on
+  build:
     runs-on: ubuntu-latest
     steps:
-    # checkout
-    - uses: actions/checkout@v2
-    # dotnet
-    - name: Setup .NET Core SDK
-      uses: actions/setup-dotnet@v1
-      with:
-        dotnet-version: '5.0.x'
-    # project
-    - name: Publish .NET Core Project
-      run: dotnet publish G3g7/G3g7.csproj -c Release -o release --nologo
-    # to match GitHub Pages repository subdirectory
-    - name: Change base-tag in index.html from / to G3g7
-      run: sed -i 's/<base href="\/" \/>/<base href="\/G3g7\/" \/>/g' release/wwwroot/index.html
-    # to serve the same file when a file is not found
-    - name: copy index.html to 404.html
-      run: cp release/wwwroot/index.html release/wwwroot/404.html
-    # to tell GitHub pages to not treat this as a Jekyll project. (Allow files and folders starting with an underscore)
-    - name: Add .nojekyll file
-      run: touch release/wwwroot/.nojekyll
-    # deploy
-    - name: Commit wwwroot to GitHub Pages
-      uses: JamesIves/github-pages-deploy-action@4.1.3
-      with:
-        branch: gh-pages
-        folder: release/wwwroot
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 11 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      # Опционально: раскомментируйте, если включите <RunAOTCompilation>true</RunAOTCompilation>
+      # - name: Install wasm-tools workload
+      #   run: dotnet workload install wasm-tools
+
+      - name: Publish Blazor WebAssembly
+        run: dotnet publish G3g7/G3g7.csproj -c Release -o release --nologo
+
+      - name: Update base-tag and service-worker base for GitHub Pages
+        run: |
+          sed -i 's/<base href="\/" \/>/<base href="\/G3g7\/" \/>/g' release/wwwroot/index.html
+          sed -i 's/const base = "\/";/const base = "\/G3g7\/";/g' release/wwwroot/service-worker.js
+
+      - name: Create 404.html for SPA routing
+        run: cp release/wwwroot/index.html release/wwwroot/404.html
+
+      - name: Add .nojekyll file
+        run: touch release/wwwroot/.nojekyll
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: release/wwwroot
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
