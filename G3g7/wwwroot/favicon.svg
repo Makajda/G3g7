@@ -1,0 +1,10 @@
+﻿<svg xmlns="http://w3.org" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#03173d"/>
+  <circle cx="256" cy="256" r="184" fill="none" stroke="#f0c869" stroke-width="8"/>
+  <!-- Гексада: 1 - 4 - 2 - 8 - 5 - 7 - 1 -->
+  <polygon points="374.3,115 318.9,428.9 437.2,224 74.8,224 193.1,428.9 137.7,115"
+           fill="none" stroke="#f5f7fa" stroke-width="5.5" stroke-linejoin="round"/>
+  <!-- Треугольник: 9 - 3 - 6 - 9 -->
+  <polygon points="256,72 415.3,348 96.7,348"
+           fill="none" stroke="#d4af37" stroke-width="6.5" stroke-linejoin="round"/>
+</svg>

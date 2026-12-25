@@ -1,5 +1,3 @@
-﻿using System.Threading.Tasks;
-
 namespace G3g7.Common {
     public class Octave {
         private const int IdOne = 1;

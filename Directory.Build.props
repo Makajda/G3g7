@@ -3,7 +3,7 @@
         <Version>1.0.0</Version>
 
         <TargetFramework>net11.0</TargetFramework>
-        <Nullable>enable</Nullable>
+        <Nullable>disable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
 
         <LangVersion>preview</LangVersion>
